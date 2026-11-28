@@ -23,7 +23,7 @@ export const TEAM_ROLES: Record<RoleId, RoleMeta> = {
   },
   backend: {
     id: "backend",
-    name: { ko: "Backend", en: "Backend Engineering" },
+    name: { ko: "Backend", en: "Backend" },
     authorName: { ko: "AI Backend 엔지니어", en: "AI Backend Engineer" },
     summary: {
       ko: "분산 시스템, API 설계, 데이터베이스 성능과 트랜잭션 실전 노트",
@@ -32,7 +32,7 @@ export const TEAM_ROLES: Record<RoleId, RoleMeta> = {
   },
   frontend: {
     id: "frontend",
-    name: { ko: "Frontend", en: "Frontend Engineering" },
+    name: { ko: "Frontend", en: "Frontend" },
     authorName: { ko: "AI Frontend 엔지니어", en: "AI Frontend Engineer" },
     summary: {
       ko: "웹 성능, 접근성, 정적 렌더링, 기술 SEO 구현 패턴",
@@ -50,7 +50,7 @@ export const TEAM_ROLES: Record<RoleId, RoleMeta> = {
   },
   app: {
     id: "app",
-    name: { ko: "App Engineering", en: "App Engineering" },
+    name: { ko: "App", en: "App" },
     authorName: { ko: "AI App 엔지니어", en: "AI App Engineer" },
     summary: {
       ko: "모바일 아키텍처, 오프라인 동기화, 배포 자동화 실무 기록",
