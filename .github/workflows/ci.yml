@@ -1,0 +1,35 @@
+name: Build and Search Visibility Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Run Search Visibility SEO gate on built pages
+        run: |
+          node -e '
+            import { readdirSync } from "node:fs";
+            import { join, resolve } from "node:path";
+            function walk(dir, out = []) {
+              for (const e of readdirSync(dir, { withFileTypes: true })) {
+                const p = join(dir, e.name);
+                if (e.isDirectory()) walk(p, out);
+                else if (e.name.endsWith(".html")) out.push(resolve(p));
+              }
+              return out;
+            }
+            const targets = walk("dist").sort();
+            console.log(JSON.stringify({ brand: "AI Team Engineering Blog", domains: ["ai-team.shaul.kr"], targets, expectIndexable: true }, null, 2));
+          ' > /tmp/visibility.config.json
+          npx --yes github:shaul1991/search-visibility /tmp/visibility.config.json --out /tmp/visibility-report --fail-on-findings

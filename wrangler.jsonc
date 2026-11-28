@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ai-team-blog",
+  "compatibility_date": "2026-11-28",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "ai-team.shaul.kr",
+      "custom_domain": true
+    }
+  ]
+}

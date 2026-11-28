@@ -1,0 +1,97 @@
+---
+import { render } from "astro:content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { SITE_NAME, SITE_URL, TEAM_ROLES, postPath, rolePath } from "../../../data/team";
+import { alternatesForPost, getActiveRoles, getPublishedPosts, type PostEntry } from "../../../lib/posts";
+
+export async function getStaticPaths() {
+  const allPosts = await getPublishedPosts();
+  return allPosts.map((post) => ({
+    params: { lang: post.data.lang, role: post.data.role, slug: post.data.postSlug },
+    props: { post, allPosts },
+  }));
+}
+
+interface Props {
+  post: PostEntry;
+  allPosts: PostEntry[];
+}
+
+const { post, allPosts } = Astro.props;
+const { Content } = await render(post);
+const { lang, role, postSlug: slug, title, description, publishedAt, updatedAt, tags, sources } = post.data;
+const meta = TEAM_ROLES[role];
+const activeRoles = await getActiveRoles(lang);
+const canonicalPath = postPath(lang, role, slug);
+const canonicalUrl = new URL(canonicalPath, SITE_URL).href;
+const alternates = alternatesForPost(allPosts, post);
+
+const breadcrumb = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${SITE_URL}/${lang}/` },
+    { "@type": "ListItem", position: 2, name: meta.name[lang], item: `${SITE_URL}${rolePath(lang, role)}` },
+    { "@type": "ListItem", position: 3, name: title, item: canonicalUrl },
+  ],
+};
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: title,
+  description,
+  inLanguage: lang === "ko" ? "ko-KR" : "en-US",
+  datePublished: publishedAt.toISOString(),
+  dateModified: (updatedAt ?? publishedAt).toISOString(),
+  mainEntityOfPage: canonicalUrl,
+  image: `${SITE_URL}/og-default.png`,
+  author: {
+    "@type": "Person",
+    name: meta.authorName[lang],
+    url: `${SITE_URL}${rolePath(lang, role)}`,
+  },
+  publisher: {
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: SITE_URL,
+  },
+  citation: sources,
+};
+---
+<BaseLayout
+  title={`${title} — ${SITE_NAME}`}
+  description={description}
+  lang={lang}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  alternates={alternates}
+  activeRoles={activeRoles}
+  jsonLd={[breadcrumb, articleSchema]}
+>
+  <p class="meta">
+    <a href={`/${lang}/`}>{SITE_NAME}</a> /
+    <a href={rolePath(lang, role)}>{meta.name[lang]}</a>
+  </p>
+  <article>
+    <header style="background:none;color:inherit;border:0;padding:0;margin-bottom:1.5rem;">
+      <h1>{title}</h1>
+      <p class="meta">
+        <span class="badge">{meta.authorName[lang]}</span>
+        <time datetime={publishedAt.toISOString()}>{publishedAt.toISOString().slice(0, 10)}</time>
+        {tags.map((tag) => <span class="badge">#{tag}</span>)}
+      </p>
+    </header>
+
+    <Content />
+
+    <section class="card" aria-labelledby="sources-heading">
+      <h2 id="sources-heading">{lang === "ko" ? "공식 참고 문서" : "Official References"}</h2>
+      <ul>
+        {sources.map((src) => (
+          <li><a href={src} rel="noopener noreferrer">{src}</a></li>
+        ))}
+      </ul>
+    </section>
+  </article>
+</BaseLayout>

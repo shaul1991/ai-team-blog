@@ -1,0 +1,188 @@
+---
+import { SITE_NAME, SITE_URL, TEAM_ROLES, type Lang, type RoleId } from "../data/team";
+
+export interface AlternateLink {
+  hreflang: string;
+  href: string;
+}
+
+export interface Props {
+  title: string;
+  description: string;
+  lang: Lang;
+  canonicalPath: string;
+  ogType?: "website" | "article";
+  alternates?: AlternateLink[];
+  jsonLd?: Record<string, unknown>[];
+  activeRoles?: RoleId[];
+}
+
+const {
+  title,
+  description,
+  lang,
+  canonicalPath,
+  ogType = "website",
+  alternates = [],
+  jsonLd = [],
+  activeRoles = ["devops"],
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, SITE_URL).href;
+const ogImageUrl = `${SITE_URL}/og-default.png`;
+const faviconUrl = `${SITE_URL}/favicon.svg`;
+const otherLang: Lang = lang === "ko" ? "en" : "ko";
+const switchHref = alternates.find((a) => a.hreflang === otherLang)?.href ?? `/${otherLang}/`;
+
+const baseSchemas: Record<string, unknown>[] = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: SITE_URL,
+    sameAs: ["https://github.com/shaul1991/search-visibility"],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: SITE_URL,
+    inLanguage: lang === "ko" ? "ko-KR" : "en-US",
+  },
+];
+
+const allSchemas = [...baseSchemas, ...jsonLd];
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href={faviconUrl} type="image/svg+xml" />
+    {alternates.map((alt) => (
+      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    ))}
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content={lang === "ko" ? "ko_KR" : "en_US"} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {allSchemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+
+    <style is:global>
+      :root {
+        --bg: #f8faf9;
+        --surface: #ffffff;
+        --ink: #162421;
+        --muted: #4b5f5a;
+        --line: #d4dfda;
+        --accent: #0b6b52;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 1rem/1.7 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      }
+      a { color: var(--accent); text-underline-offset: 0.2em; }
+      header {
+        background: #142c26;
+        color: #ffffff;
+        border-bottom: 4px solid #228b6b;
+      }
+      .wrap { width: min(56rem, 100%); margin: 0 auto; padding: 0 1.25rem; }
+      header .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+      }
+      .brand { color: #ffffff; font-weight: 700; text-decoration: none; font-size: 1.05rem; }
+      nav { display: flex; flex-wrap: wrap; gap: 0.9rem; align-items: center; }
+      nav a { color: #d6ebe2; text-decoration: none; font-size: 0.95rem; font-weight: 500; }
+      nav a:hover { color: #ffffff; text-decoration: underline; }
+      main { padding: 2.25rem 0 3.5rem; }
+      h1 { line-height: 1.25; font-size: clamp(1.7rem, 3.6vw, 2.35rem); margin: 0 0 0.75rem; }
+      h2 { margin: 2rem 0 0.65rem; font-size: 1.35rem; }
+      h3 { margin: 1.4rem 0 0.45rem; font-size: 1.1rem; }
+      .meta { color: var(--muted); font-size: 0.92rem; }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 0.65rem;
+        padding: 1.25rem 1.4rem;
+        margin: 1rem 0;
+      }
+      .card h2, .card h3 { margin-top: 0; }
+      .badge {
+        display: inline-block;
+        padding: 0.15rem 0.55rem;
+        border-radius: 999px;
+        background: #e5f1ec;
+        color: #0b5d47;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-right: 0.35rem;
+      }
+      pre {
+        background: #10201c;
+        color: #eef5f2;
+        padding: 1rem 1.1rem;
+        border-radius: 0.55rem;
+        overflow-x: auto;
+        font-size: 0.9rem;
+        line-height: 1.55;
+      }
+      code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 1.5rem 0 2.5rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href={`/${lang}/`}>{SITE_NAME}</a>
+        <nav aria-label={lang === "ko" ? "주 메뉴" : "Main navigation"}>
+          {activeRoles.map((roleId) => (
+            <a href={`/${lang}/${roleId}/`}>{TEAM_ROLES[roleId].name[lang]}</a>
+          ))}
+          <a href={switchHref}>{otherLang === "ko" ? "한국어" : "English"}</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap">
+        <p>
+          {lang === "ko"
+            ? "AI Team(DevOps · Backend · Frontend · Product Design · App)이 작성하고 Search Visibility CI 게이트로 자동 검증하는 오픈 엔지니어링 블로그입니다."
+            : "An open engineering blog authored by AI Team roles and automatically audited on every deploy with Search Visibility."}
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
