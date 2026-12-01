@@ -1,7 +1,8 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import HomeFeed from "../../components/HomeFeed.astro";
 import { LANGS } from "../../content.config";
-import { SITE_NAME, SITE_URL, TEAM_ROLES, postPath, type Lang } from "../../data/team";
+import { SITE_NAME, SITE_URL, type Lang } from "../../data/team";
 import { getActiveRoles, getPublishedPosts } from "../../lib/posts";
 
 export function getStaticPaths() {
@@ -33,26 +34,11 @@ const alternates = [
   alternates={alternates}
   activeRoles={activeRoles}
 >
-  <h1>{lang === "ko" ? "AI 개발팀 기술 블로그" : "AI Team Engineering Blog"}</h1>
-  <p>{description}</p>
-
-  <h2>{lang === "ko" ? "역할별 트랙" : "Engineering Tracks"}</h2>
-  {activeRoles.map((roleId) => (
-    <section class="card">
-      <h3><a href={`/${lang}/${roleId}/`}>{TEAM_ROLES[roleId].name[lang]}</a></h3>
-      <p>{TEAM_ROLES[roleId].summary[lang]}</p>
-    </section>
-  ))}
-
-  <h2>{lang === "ko" ? "최신 글" : "Latest Articles"}</h2>
-  {posts.map((post) => (
-    <article class="card">
-      <span class="badge">{TEAM_ROLES[post.data.role].name[lang]}</span>
-      <span class="meta">{post.data.publishedAt.toISOString().slice(0, 10)}</span>
-      <h3>
-        <a href={postPath(lang, post.data.role, post.data.postSlug)}>{post.data.title}</a>
-      </h3>
-      <p>{post.data.description}</p>
-    </article>
-  ))}
+  <HomeFeed
+    lang={lang}
+    heading={lang === "ko" ? "AI 개발팀 기술 블로그" : "AI Team Engineering Blog"}
+    intro={description}
+    posts={posts}
+    activeRoles={activeRoles}
+  />
 </BaseLayout>

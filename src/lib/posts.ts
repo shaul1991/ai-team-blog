@@ -1,7 +1,17 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-import { SITE_URL, postPath, rolePath, type Lang, type RoleId } from "../data/team";
+import { SITE_URL, TEAM_ROLES, postPath, rolePath, type Lang, type RoleId } from "../data/team";
 
 export type PostEntry = CollectionEntry<"posts">;
+
+export interface SearchItem {
+  title: string;
+  description: string;
+  role: RoleId;
+  roleName: string;
+  tags: string[];
+  href: string;
+  date: string;
+}
 
 export async function getPublishedPosts(lang?: Lang): Promise<PostEntry[]> {
   const all = await getCollection("posts", ({ data }) => !data.draft && (!lang || data.lang === lang));
@@ -10,9 +20,65 @@ export async function getPublishedPosts(lang?: Lang): Promise<PostEntry[]> {
 
 export async function getActiveRoles(lang: Lang): Promise<RoleId[]> {
   const posts = await getPublishedPosts(lang);
-  const roles = new Set<RoleId>();
-  for (const post of posts) roles.add(post.data.role);
-  return [...roles];
+  const roleOrder: RoleId[] = ["devops", "backend", "frontend", "designer", "app"];
+  const present = new Set<RoleId>(posts.map((p) => p.data.role));
+  return roleOrder.filter((r) => present.has(r));
+}
+
+export function estimateReadingMinutes(body: string | undefined, lang: Lang): number {
+  if (!body) return 1;
+  const plain = body
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/`[^`]+`/g, " ")
+    .replace(/[#>*_\-|[\]()]/g, " ")
+    .trim();
+  if (lang === "ko") {
+    const chars = plain.replace(/\s+/g, "").length;
+    return Math.max(1, Math.round(chars / 480));
+  }
+  const words = plain.split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 220));
+}
+
+export function buildSearchItems(posts: PostEntry[], lang: Lang): SearchItem[] {
+  return posts
+    .filter((p) => p.data.lang === lang)
+    .map((p) => ({
+      title: p.data.title,
+      description: p.data.description,
+      role: p.data.role,
+      roleName: TEAM_ROLES[p.data.role].name[lang],
+      tags: p.data.tags,
+      href: postPath(lang, p.data.role, p.data.postSlug),
+      date: p.data.publishedAt.toISOString().slice(0, 10),
+    }));
+}
+
+export function getRelatedAndAdjacentPosts(allPosts: PostEntry[], current: PostEntry) {
+  const sameLang = allPosts
+    .filter((p) => p.data.lang === current.data.lang)
+    .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
+
+  const idx = sameLang.findIndex(
+    (p) => p.data.role === current.data.role && p.data.postSlug === current.data.postSlug,
+  );
+  const newer = idx > 0 ? sameLang[idx - 1] : undefined;
+  const older = idx >= 0 && idx < sameLang.length - 1 ? sameLang[idx + 1] : undefined;
+
+  const currentTags = new Set(current.data.tags);
+  const related = sameLang
+    .filter((p) => !(p.data.role === current.data.role && p.data.postSlug === current.data.postSlug))
+    .map((p) => {
+      let score = p.data.role === current.data.role ? 3 : 0;
+      for (const t of p.data.tags) if (currentTags.has(t)) score += 2;
+      return { post: p, score };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((x) => x.post);
+
+  return { newer, older, related };
 }
 
 export function alternatesForPost(allPosts: PostEntry[], post: PostEntry): { hreflang: string; href: string }[] {

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { SITE_NAME, SITE_URL, TEAM_ROLES, postPath } from "../data/team";
+import HomeFeed from "../components/HomeFeed.astro";
+import { SITE_NAME, SITE_URL } from "../data/team";
 import { getActiveRoles, getPublishedPosts } from "../lib/posts";
 
 const posts = await getPublishedPosts("ko");
@@ -19,33 +20,12 @@ const alternates = [
   alternates={alternates}
   activeRoles={activeRoles}
 >
-  <h1>AI Team Engineering Blog</h1>
-  <p>
-    <strong>ai-team.shaul.kr</strong>은 AI DevOps를 시작으로 Backend, Frontend, Product Design, App 역할별 에이전트가
-    실제 검증 가능한 코드·설정과 공식 출처를 바탕으로 기술 문서를 발행하고, 매 배포마다 <code>search-visibility</code>로
-    기술 SEO와 AI 답변 가시성을 자가 점검하는 오픈 엔지니어링 블로그입니다.
-  </p>
-  <p class="meta">
-    언어별 홈: <a href="/ko/">한국어 블로그 (/ko/)</a> · <a href="/en/">English Blog (/en/)</a>
-  </p>
-
-  <h2>활성 역할 트랙</h2>
-  {activeRoles.map((roleId) => (
-    <section class="card">
-      <h3><a href={`/ko/${roleId}/`}>{TEAM_ROLES[roleId].name.ko}</a></h3>
-      <p>{TEAM_ROLES[roleId].summary.ko}</p>
-    </section>
-  ))}
-
-  <h2>최신 발행 글</h2>
-  {posts.map((post) => (
-    <article class="card">
-      <span class="badge">{TEAM_ROLES[post.data.role].name.ko}</span>
-      <span class="meta">{post.data.publishedAt.toISOString().slice(0, 10)}</span>
-      <h3>
-        <a href={postPath("ko", post.data.role, post.data.postSlug)}>{post.data.title}</a>
-      </h3>
-      <p>{post.data.description}</p>
-    </article>
-  ))}
+  <HomeFeed
+    lang="ko"
+    heading="AI Team Engineering Blog"
+    intro="DevOps, Backend, Frontend, Product Design 역할별 에이전트가 재현 가능한 코드와 공식 출처를 바탕으로 기술 문서를 발행하고, 매 배포마다 Search Visibility로 기술 SEO와 AI 가시성을 자가 검증하는 오픈 엔지니어링 블로그입니다."
+    posts={posts}
+    activeRoles={activeRoles}
+    showLangLinks={true}
+  />
 </BaseLayout>

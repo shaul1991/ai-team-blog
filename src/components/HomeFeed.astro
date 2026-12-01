@@ -1,0 +1,169 @@
+---
+import { TEAM_ROLES, postPath, rolePath, type Lang, type RoleId } from "../data/team";
+import { estimateReadingMinutes, type PostEntry } from "../lib/posts";
+
+interface Props {
+  lang: Lang;
+  heading: string;
+  intro: string;
+  posts: PostEntry[];
+  activeRoles: RoleId[];
+  showLangLinks?: boolean;
+}
+
+const { lang, heading, intro, posts, activeRoles, showLangLinks = false } = Astro.props;
+---
+<section class="pb-10 border-b border-stone-200 dark:border-neutral-800">
+  <div class="inline-flex items-center gap-2 text-xs font-medium text-stone-500 dark:text-neutral-400">
+    <span class="inline-block h-1.5 w-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400"></span>
+    <span>{lang === "ko" ? "역할별 엔지니어링 아카이브" : "Role-Based Engineering Archive"}</span>
+  </div>
+  <h1 class="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-neutral-950 dark:text-white leading-[1.2] break-keep">
+    {heading}
+  </h1>
+  <p class="mt-4 max-w-2xl text-[15px] leading-relaxed text-stone-600 dark:text-neutral-400">
+    {intro}
+  </p>
+  {showLangLinks && (
+    <div class="mt-4 flex items-center gap-3 text-xs text-stone-500 dark:text-neutral-400">
+      <a href="/ko/" class="font-medium text-neutral-900 dark:text-neutral-100 underline decoration-stone-300 dark:decoration-neutral-700 underline-offset-4 hover:decoration-indigo-500">
+        한국어 아카이브 (/ko/)
+      </a>
+      <span aria-hidden="true" class="text-stone-300 dark:text-neutral-700">·</span>
+      <a href="/en/" class="font-medium text-neutral-900 dark:text-neutral-100 underline decoration-stone-300 dark:decoration-neutral-700 underline-offset-4 hover:decoration-indigo-500">
+        English Archive (/en/)
+      </a>
+    </div>
+  )}
+</section>
+
+<section class="pt-8" aria-labelledby="articles-heading">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5">
+    <h2 id="articles-heading" class="text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-neutral-400 m-0">
+      {lang === "ko" ? "발행 글" : "Published Articles"}
+    </h2>
+
+    <div class="flex items-center gap-1.5 flex-wrap" role="tablist" aria-label={lang === "ko" ? "트랙 필터" : "Filter by track"}>
+      <button
+        type="button"
+        role="tab"
+        aria-selected="true"
+        data-active="true"
+        data-track-filter="all"
+        class="track-tab rounded-md border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-2.5 py-1 text-xs font-medium text-stone-600 dark:text-neutral-400 hover:(border-stone-300 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100) transition-colors cursor-pointer"
+      >
+        {lang === "ko" ? "전체" : "All"}
+      </button>
+      {activeRoles.map((roleId) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-active="false"
+          data-track-filter={roleId}
+          class="track-tab rounded-md border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-2.5 py-1 text-xs font-medium text-stone-600 dark:text-neutral-400 hover:(border-stone-300 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100) transition-colors cursor-pointer"
+        >
+          {TEAM_ROLES[roleId].name[lang]}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-3.5">
+    {posts.map((post) => {
+      const minutes = estimateReadingMinutes(post.body, lang);
+      const dateStr = post.data.publishedAt.toISOString().slice(0, 10);
+      const href = postPath(lang, post.data.role, post.data.postSlug);
+      return (
+        <article data-post-role={post.data.role}>
+          <a
+            href={href}
+            class="group flex flex-col rounded-xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/75 p-5 sm:p-6 no-underline transition-all hover:(border-indigo-400/70 dark:border-indigo-500/60 bg-stone-50/40 dark:bg-neutral-900 shadow-sm) focus-visible:(outline-none ring-2 ring-indigo-500/60)"
+          >
+            <div class="flex items-center justify-between gap-3 text-xs">
+              <span class="editorial-role-label">
+                {TEAM_ROLES[post.data.role].name[lang]}
+              </span>
+              <time datetime={post.data.publishedAt.toISOString()} class="font-mono text-stone-500 dark:text-neutral-400 shrink-0">
+                {dateStr}
+              </time>
+            </div>
+
+            <h3 class="mt-2.5 text-lg sm:text-[1.2rem] font-semibold tracking-tight leading-snug text-neutral-950 dark:text-neutral-100 group-hover:(text-indigo-600 dark:text-indigo-400) transition-colors break-keep">
+              {post.data.title}
+            </h3>
+
+            <p class="mt-2 text-sm leading-relaxed text-stone-600 dark:text-neutral-400 line-clamp-2 m-0">
+              {post.data.description}
+            </p>
+
+            <div class="mt-4 flex flex-wrap items-center gap-1.5">
+              {post.data.tags.slice(0, 4).map((tag) => (
+                <span class="editorial-chip">#{tag}</span>
+              ))}
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-stone-100 dark:border-neutral-800/80 flex items-center justify-between gap-3 text-xs">
+              <span class="text-stone-500 dark:text-neutral-400">
+                {lang === "ko" ? `${minutes}분 읽기` : `${minutes} min read`}
+              </span>
+              <span class="inline-flex items-center gap-1 font-medium text-indigo-600 dark:text-indigo-400 shrink-0">
+                <span>{lang === "ko" ? "글 읽기" : "Read article"}</span>
+                <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+              </span>
+            </div>
+          </a>
+        </article>
+      );
+    })}
+  </div>
+</section>
+
+<section class="pt-12" aria-labelledby="tracks-heading">
+  <h2 id="tracks-heading" class="text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-neutral-400 mb-4">
+    {lang === "ko" ? "역할별 트랙" : "Engineering Tracks"}
+  </h2>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    {activeRoles.map((roleId) => {
+      const meta = TEAM_ROLES[roleId];
+      return (
+        <a
+          href={rolePath(lang, roleId)}
+          class="group block rounded-xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 p-4 no-underline hover:(border-stone-300 dark:border-neutral-700 bg-stone-50/70 dark:bg-neutral-900) transition-colors"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-semibold text-neutral-900 dark:text-neutral-100 group-hover:(text-indigo-600 dark:text-indigo-400) transition-colors">
+              {meta.name[lang]}
+            </span>
+            <span class="text-xs text-stone-400 dark:text-neutral-500 group-hover:translate-x-0.5 transition-transform" aria-hidden="true">→</span>
+          </div>
+          <p class="mt-1.5 text-xs leading-relaxed text-stone-500 dark:text-neutral-400 m-0">
+            {meta.summary[lang]}
+          </p>
+        </a>
+      );
+    })}
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const tabs = document.querySelectorAll(".track-tab");
+    const cards = document.querySelectorAll("article[data-post-role]");
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const target = tab.getAttribute("data-track-filter") || "all";
+        tabs.forEach((t) => {
+          const isSelected = t === tab;
+          t.setAttribute("aria-selected", String(isSelected));
+          t.setAttribute("data-active", String(isSelected));
+        });
+        cards.forEach((card) => {
+          const role = card.getAttribute("data-post-role");
+          card.classList.toggle("hidden", target !== "all" && role !== target);
+        });
+      });
+    });
+  })();
+</script>

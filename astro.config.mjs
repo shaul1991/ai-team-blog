@@ -1,5 +1,6 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import UnoCSS from "@unocss/astro";
 import remarkCjkFriendly from "remark-cjk-friendly";
 
 export default defineConfig({
@@ -8,8 +9,12 @@ export default defineConfig({
   trailingSlash: "always",
   markdown: {
     remarkPlugins: [remarkCjkFriendly],
+    shikiConfig: {
+      theme: "github-dark-default",
+    },
   },
   integrations: [
+    UnoCSS(),
     sitemap({
       i18n: {
         defaultLocale: "ko",
