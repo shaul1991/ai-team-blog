@@ -74,13 +74,18 @@ const articleSchema = {
     <a href={rolePath(lang, role)}>{meta.name[lang]}</a>
   </p>
   <article>
-    <header style="background:none;color:inherit;border:0;padding:0;margin-bottom:1.5rem;">
+    <header class="article-header">
       <h1>{title}</h1>
-      <p class="meta">
-        <span class="badge">{meta.authorName[lang]}</span>
-        <time datetime={publishedAt.toISOString()}>{publishedAt.toISOString().slice(0, 10)}</time>
-        {tags.map((tag) => <span class="badge">#{tag}</span>)}
-      </p>
+      <div class="article-byline">
+        <span class="article-author">{meta.authorName[lang]}</span>
+        <span class="article-sep" aria-hidden="true">·</span>
+        <time class="article-date" datetime={publishedAt.toISOString()}>
+          {publishedAt.toISOString().slice(0, 10)}
+        </time>
+      </div>
+      <ul class="article-tags" aria-label={lang === "ko" ? "태그" : "Tags"}>
+        {tags.map((tag) => <li class="tag-chip">#{tag}</li>)}
+      </ul>
     </header>
 
     <Content />
