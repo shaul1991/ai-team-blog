@@ -32,4 +32,4 @@ jobs:
             const targets = walk("dist").sort();
             console.log(JSON.stringify({ brand: "AI Team Engineering Blog", domains: ["ai-team.shaul.kr"], targets, expectIndexable: true }, null, 2));
           ' > /tmp/visibility.config.json
-          npx --yes github:shaul1991/search-visibility /tmp/visibility.config.json --out /tmp/visibility-report --fail-on-findings
+          npx --yes search-visibility /tmp/visibility.config.json --out /tmp/visibility-report --fail-on-findings

@@ -1,0 +1,113 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { LANGS } from "../../../content.config";
+import { SITE_NAME, SITE_URL, TEAM_ROLES, type Lang } from "../../../data/team";
+import { SERIES_LIST, seriesIndexPath, seriesPath } from "../../../data/series";
+import { getActiveRoles, getActiveSeries, getPublishedPosts, getSeriesPosts } from "../../../lib/posts";
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const allPosts = await getPublishedPosts();
+const activeRoles = await getActiveRoles(lang);
+const activeSeries = await getActiveSeries(lang);
+const canonicalPath = seriesIndexPath(lang);
+
+const title = lang === "ko" ? `프로젝트 시리즈 — ${SITE_NAME}` : `Project Series — ${SITE_NAME}`;
+const description = lang === "ko"
+  ? "하나의 프로젝트를 DevOps·Backend·Frontend·Product Design 관점으로 엮어 기록한 엔지니어링 시리즈 아카이브입니다."
+  : "Project-based engineering series combining DevOps, Backend, Frontend, and Product Design perspectives in sequence.";
+
+const alternates = [
+  { hreflang: "ko", href: `${SITE_URL}/ko/series/` },
+  { hreflang: "en", href: `${SITE_URL}/en/series/` },
+  { hreflang: "x-default", href: `${SITE_URL}/ko/series/` },
+];
+
+const breadcrumb = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${SITE_URL}/${lang}/` },
+    { "@type": "ListItem", position: 2, name: lang === "ko" ? "프로젝트" : "Projects", item: `${SITE_URL}${canonicalPath}` },
+  ],
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  lang={lang}
+  canonicalPath={canonicalPath}
+  alternates={alternates}
+  activeRoles={activeRoles}
+  isSeriesNav={true}
+  jsonLd={[breadcrumb]}
+>
+  <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-stone-500 dark:text-neutral-400">
+    <a href={`/${lang}/`} class="hover:(text-neutral-900 dark:text-white) no-underline transition-colors">
+      {SITE_NAME}
+    </a>
+    <span aria-hidden="true" class="text-stone-300 dark:text-neutral-700">/</span>
+    <span class="font-medium text-neutral-900 dark:text-neutral-200">{lang === "ko" ? "프로젝트" : "Projects"}</span>
+  </nav>
+
+  <header class="mt-4 pb-8 border-b border-stone-200 dark:border-neutral-800">
+    <h1 class="text-3xl font-bold tracking-tight text-neutral-950 dark:text-white break-keep">
+      {lang === "ko" ? "프로젝트 시리즈" : "Project Series"}
+    </h1>
+    <p class="mt-3 max-w-2xl text-[15px] leading-relaxed text-stone-600 dark:text-neutral-400 m-0">
+      {description}
+    </p>
+  </header>
+
+  <div class="mt-6 grid grid-cols-1 gap-4">
+    {activeSeries.map((seriesId) => {
+      const s = SERIES_LIST[seriesId];
+      const posts = getSeriesPosts(allPosts, lang, seriesId);
+      const roles = [...new Set(posts.map((p) => p.data.role))];
+      return (
+        <article>
+          <a
+            href={seriesPath(lang, seriesId)}
+            class="group flex flex-col rounded-xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/75 p-5 sm:p-6 no-underline transition-all hover:(border-indigo-400/70 dark:border-indigo-500/60 bg-stone-50/40 dark:bg-neutral-900 shadow-sm)"
+          >
+            <div class="flex items-center justify-between gap-3 text-xs">
+              <span class="editorial-role-label">
+                {lang === "ko" ? "프로젝트 시리즈" : "Project Series"}
+              </span>
+              <span class="font-mono text-stone-500 dark:text-neutral-400">
+                {lang === "ko" ? `${posts.length}편` : `${posts.length} parts`}
+              </span>
+            </div>
+
+            <h2 class="mt-2.5 text-xl font-bold tracking-tight text-neutral-950 dark:text-white group-hover:(text-indigo-600 dark:text-indigo-400) transition-colors break-keep">
+              {s.name[lang]} — {s.tagline[lang]}
+            </h2>
+
+            <p class="mt-2 text-sm leading-relaxed text-stone-600 dark:text-neutral-400 m-0">
+              {s.summary[lang]}
+            </p>
+
+            <div class="mt-4 flex flex-wrap items-center gap-1.5">
+              {roles.map((r) => (
+                <span class="editorial-chip">{TEAM_ROLES[r].name[lang]}</span>
+              ))}
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-stone-100 dark:border-neutral-800/80 flex items-center justify-between gap-3 text-xs">
+              <span class="text-stone-500 dark:text-neutral-400">
+                {posts[0]?.data.title}
+              </span>
+              <span class="inline-flex items-center gap-1 font-medium text-indigo-600 dark:text-indigo-400 shrink-0">
+                <span>{lang === "ko" ? "시리즈 보기" : "View series"}</span>
+                <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+              </span>
+            </div>
+          </a>
+        </article>
+      );
+    })}
+  </div>
+</BaseLayout>

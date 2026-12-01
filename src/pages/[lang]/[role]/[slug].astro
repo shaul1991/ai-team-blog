@@ -2,12 +2,14 @@
 import { render } from "astro:content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { SITE_NAME, SITE_URL, TEAM_ROLES, postPath, rolePath } from "../../../data/team";
+import { SERIES_LIST, seriesPath } from "../../../data/series";
 import {
   alternatesForPost,
   estimateReadingMinutes,
   getActiveRoles,
   getPublishedPosts,
   getRelatedAndAdjacentPosts,
+  getSeriesPosts,
   type PostEntry,
 } from "../../../lib/posts";
 
@@ -26,7 +28,7 @@ interface Props {
 
 const { post, allPosts } = Astro.props;
 const { Content, headings } = await render(post);
-const { lang, role, postSlug: slug, title, description, publishedAt, updatedAt, tags, sources } = post.data;
+const { lang, role, postSlug: slug, title, description, publishedAt, updatedAt, series, tags, sources } = post.data;
 const meta = TEAM_ROLES[role];
 const activeRoles = await getActiveRoles(lang);
 const canonicalPath = postPath(lang, role, slug);
@@ -35,6 +37,11 @@ const alternates = alternatesForPost(allPosts, post);
 const readingMinutes = estimateReadingMinutes(post.body, lang);
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const { newer, older, related } = getRelatedAndAdjacentPosts(allPosts, post);
+const seriesMeta = series ? SERIES_LIST[series] : undefined;
+const seriesPosts = series ? getSeriesPosts(allPosts, lang, series) : [];
+const currentSeriesIndex = seriesPosts.findIndex(
+  (p) => p.data.role === role && p.data.postSlug === slug,
+);
 
 const breadcrumb = {
   "@context": "https://schema.org",
@@ -119,6 +126,49 @@ const articleSchema = {
       <div id="article-content" class="prose-editorial pt-8">
         <Content />
       </div>
+
+      {seriesMeta && seriesPosts.length > 1 && (
+        <section
+          class="mt-12 rounded-xl border border-indigo-200/80 dark:border-indigo-900/60 bg-indigo-50/40 dark:bg-indigo-950/20 p-5 sm:p-6"
+          aria-labelledby="series-heading"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="series-heading" class="text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 m-0">
+              {lang === "ko" ? `프로젝트 시리즈 · ${seriesMeta.name.ko}` : `Project Series · ${seriesMeta.name.en}`}
+            </h2>
+            <a
+              href={seriesPath(lang, seriesMeta.id)}
+              class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline no-underline"
+            >
+              {lang === "ko" ? `전체 ${seriesPosts.length}편 보기 →` : `View all ${seriesPosts.length} parts →`}
+            </a>
+          </div>
+          <ol class="mt-3 space-y-1.5 list-none p-0 m-0">
+            {seriesPosts.map((sp, i) => {
+              const isCurrent = i === currentSeriesIndex;
+              const partNo = sp.data.seriesOrder ?? i + 1;
+              return (
+                <li class="text-sm">
+                  {isCurrent ? (
+                    <div class="flex items-baseline gap-2.5 rounded-lg bg-white dark:bg-neutral-900 px-3 py-2 font-semibold text-neutral-950 dark:text-white border border-indigo-200/80 dark:border-indigo-800/60">
+                      <span class="font-mono text-xs text-indigo-600 dark:text-indigo-400 shrink-0">Part {partNo}</span>
+                      <span class="break-keep">{sp.data.title}</span>
+                    </div>
+                  ) : (
+                    <a
+                      href={postPath(lang, sp.data.role, sp.data.postSlug)}
+                      class="flex items-baseline gap-2.5 rounded-lg px-3 py-1.5 text-stone-600 dark:text-neutral-400 hover:(bg-white/70 dark:bg-neutral-900/60 text-neutral-950 dark:text-white) no-underline transition-colors"
+                    >
+                      <span class="font-mono text-xs text-stone-400 dark:text-neutral-500 shrink-0">Part {partNo}</span>
+                      <span class="break-keep">{sp.data.title}</span>
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
 
       <section
         class="mt-12 rounded-xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 p-5 sm:p-6"

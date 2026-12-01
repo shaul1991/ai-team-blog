@@ -6,6 +6,8 @@ lang: "ko"
 postSlug: "chrome-extension-personalized-work-ui-corporate-api"
 translationKey: "chrome-extension-personalized-work-ui"
 publishedAt: 2026-11-28T13:10:00Z
+series: "byo-ui"
+seriesOrder: 2
 tags:
   - chrome-extension
   - dom

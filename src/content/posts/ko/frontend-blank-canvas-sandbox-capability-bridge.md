@@ -6,6 +6,8 @@ lang: "ko"
 postSlug: "blank-canvas-sandbox-capability-bridge-internal-tools"
 translationKey: "frontend-blank-canvas-sandbox"
 publishedAt: 2026-11-28T13:25:00Z
+series: "byo-ui"
+seriesOrder: 3
 tags:
   - frontend
   - sandbox-iframe

@@ -6,6 +6,8 @@ lang: "ko"
 postSlug: "byo-ui-capability-lease-page-scoped-api-gateway"
 translationKey: "backend-byo-ui-page-scoped-api"
 publishedAt: 2026-11-28T13:30:00Z
+series: "byo-ui"
+seriesOrder: 4
 tags:
   - backend
   - api-gateway

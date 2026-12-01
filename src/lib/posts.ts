@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import { SITE_URL, TEAM_ROLES, postPath, rolePath, type Lang, type RoleId } from "../data/team";
+import { SERIES_IDS, seriesPath, type SeriesId } from "../data/series";
 
 export type PostEntry = CollectionEntry<"posts">;
 
@@ -99,6 +100,39 @@ export function alternatesForRole(allPosts: PostEntry[], role: RoleId): { hrefla
     .map((lang) => ({
       hreflang: lang,
       href: new URL(rolePath(lang, role), SITE_URL).href,
+    }));
+  const ko = links.find((l) => l.hreflang === "ko") ?? links[0];
+  if (ko) links.push({ hreflang: "x-default", href: ko.href });
+  return links;
+}
+
+export async function getActiveSeries(lang: Lang): Promise<SeriesId[]> {
+  const posts = await getPublishedPosts(lang);
+  const present = new Set<SeriesId>();
+  for (const p of posts) {
+    if (p.data.series) present.add(p.data.series);
+  }
+  return SERIES_IDS.filter((id) => present.has(id));
+}
+
+export function getSeriesPosts(allPosts: PostEntry[], lang: Lang, seriesId: SeriesId): PostEntry[] {
+  return allPosts
+    .filter((p) => p.data.lang === lang && p.data.series === seriesId)
+    .sort((a, b) => {
+      const ao = a.data.seriesOrder ?? 999;
+      const bo = b.data.seriesOrder ?? 999;
+      if (ao !== bo) return ao - bo;
+      return a.data.publishedAt.getTime() - b.data.publishedAt.getTime();
+    });
+}
+
+export function alternatesForSeries(allPosts: PostEntry[], seriesId: SeriesId): { hreflang: string; href: string }[] {
+  const langs: Lang[] = ["ko", "en"];
+  const links: { hreflang: string; href: string }[] = langs
+    .filter((lang) => allPosts.some((p) => p.data.lang === lang && p.data.series === seriesId))
+    .map((lang) => ({
+      hreflang: lang,
+      href: new URL(seriesPath(lang, seriesId), SITE_URL).href,
     }));
   const ko = links.find((l) => l.hreflang === "ko") ?? links[0];
   if (ko) links.push({ hreflang: "x-default", href: ko.href });

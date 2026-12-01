@@ -1,6 +1,7 @@
 ---
 import { TEAM_ROLES, postPath, rolePath, type Lang, type RoleId } from "../data/team";
-import { estimateReadingMinutes, type PostEntry } from "../lib/posts";
+import { SERIES_LIST, seriesIndexPath, seriesPath } from "../data/series";
+import { estimateReadingMinutes, getActiveSeries, getSeriesPosts, type PostEntry } from "../lib/posts";
 
 interface Props {
   lang: Lang;
@@ -12,6 +13,7 @@ interface Props {
 }
 
 const { lang, heading, intro, posts, activeRoles, showLangLinks = false } = Astro.props;
+const activeSeries = await getActiveSeries(lang);
 ---
 <section class="pb-10 border-b border-stone-200 dark:border-neutral-800">
   <div class="inline-flex items-center gap-2 text-xs font-medium text-stone-500 dark:text-neutral-400">
@@ -81,9 +83,17 @@ const { lang, heading, intro, posts, activeRoles, showLangLinks = false } = Astr
             class="group flex flex-col rounded-xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/75 p-5 sm:p-6 no-underline transition-all hover:(border-indigo-400/70 dark:border-indigo-500/60 bg-stone-50/40 dark:bg-neutral-900 shadow-sm) focus-visible:(outline-none ring-2 ring-indigo-500/60)"
           >
             <div class="flex items-center justify-between gap-3 text-xs">
-              <span class="editorial-role-label">
-                {TEAM_ROLES[post.data.role].name[lang]}
-              </span>
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <span class="editorial-role-label">
+                  {TEAM_ROLES[post.data.role].name[lang]}
+                </span>
+                {post.data.series && (
+                  <span class="inline-flex items-center rounded border border-indigo-200/80 dark:border-indigo-900/70 bg-indigo-50/70 dark:bg-indigo-950/50 px-1.5 py-0.5 text-[11px] font-medium text-indigo-700 dark:text-indigo-300">
+                    {SERIES_LIST[post.data.series].name[lang]}
+                    {post.data.seriesOrder ? ` #${post.data.seriesOrder}` : ""}
+                  </span>
+                )}
+              </div>
               <time datetime={post.data.publishedAt.toISOString()} class="font-mono text-stone-500 dark:text-neutral-400 shrink-0">
                 {dateStr}
               </time>
@@ -118,6 +128,43 @@ const { lang, heading, intro, posts, activeRoles, showLangLinks = false } = Astr
     })}
   </div>
 </section>
+
+{activeSeries.length > 0 && (
+  <section class="pt-12" aria-labelledby="projects-heading">
+    <div class="flex items-center justify-between gap-3 mb-4">
+      <h2 id="projects-heading" class="text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-neutral-400 m-0">
+        {lang === "ko" ? "프로젝트 시리즈" : "Project Series"}
+      </h2>
+      <a href={seriesIndexPath(lang)} class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline no-underline">
+        {lang === "ko" ? "전체 보기 →" : "View all →"}
+      </a>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      {activeSeries.map((seriesId) => {
+        const s = SERIES_LIST[seriesId];
+        const count = getSeriesPosts(posts, lang, seriesId).length;
+        return (
+          <a
+            href={seriesPath(lang, seriesId)}
+            class="group block rounded-xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 p-4 sm:p-5 no-underline hover:(border-indigo-400/70 dark:border-indigo-500/60 bg-stone-50/70 dark:bg-neutral-900 shadow-sm) transition-all"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-semibold text-neutral-950 dark:text-white group-hover:(text-indigo-600 dark:text-indigo-400) transition-colors">
+                {s.name[lang]}
+              </span>
+              <span class="font-mono text-[11px] text-stone-400 dark:text-neutral-500">
+                {lang === "ko" ? `${count}편` : `${count} parts`}
+              </span>
+            </div>
+            <p class="mt-1.5 text-xs leading-relaxed text-stone-500 dark:text-neutral-400 m-0">
+              {s.tagline[lang]}
+            </p>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+)}
 
 <section class="pt-12" aria-labelledby="tracks-heading">
   <h2 id="tracks-heading" class="text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-neutral-400 mb-4">

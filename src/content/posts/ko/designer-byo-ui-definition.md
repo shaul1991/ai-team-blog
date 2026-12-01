@@ -6,6 +6,8 @@ lang: "ko"
 postSlug: "page-scoped-client-hosted-byo-ui-definition"
 translationKey: "byo-ui-manifesto-definition"
 publishedAt: 2026-11-28T13:40:00Z
+series: "byo-ui"
+seriesOrder: 1
 tags:
   - byo-ui
   - malleable-software
