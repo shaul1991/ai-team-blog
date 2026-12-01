@@ -1,6 +1,6 @@
 import type { Lang } from "./team";
 
-export const SERIES_IDS = ["search-visibility", "byo-ui"] as const;
+export const SERIES_IDS = ["search-visibility", "lnkib", "byo-ui"] as const;
 export type SeriesId = (typeof SERIES_IDS)[number];
 
 export interface SeriesMeta {
@@ -29,6 +29,23 @@ export const SERIES_LIST: Record<SeriesId, SeriesMeta> = {
     },
     repoUrl: "https://github.com/shaul1991/search-visibility",
     liveUrl: "https://search-visibility.js.org/",
+  },
+  lnkib: {
+    id: "lnkib",
+    name: {
+      ko: "lnkib",
+      en: "lnkib",
+    },
+    tagline: {
+      ko: "모바일 WebView 수집기·최소 권한 MCP·옵트인 BYO-UI 실전 아키텍처",
+      en: "Mobile WebView Collector, Least-Privilege MCP Server & Opt-In BYO-UI",
+    },
+    summary: {
+      ko: "Link-in-Bio 서비스 lnkib을 운영하며 정리한 모바일 인앱 WebView 트러블슈팅, 포맷 기반 원탭 API 키 동기화, 공개 OpenAPI 기반 최소 권한 MCP 서버(@lnkib/mcp), 그리고 옵트인 BYO-UI 샌드박스 점진 도입 패턴을 기록합니다.",
+      en: "Production engineering patterns from lnkib: mobile WebView collector resilience, format-based key sync, least-privilege MCP (@lnkib/mcp) over OpenAPI, and safe opt-in BYO-UI rollouts.",
+    },
+    repoUrl: "https://github.com/lnkib-org/lnkib-mcp",
+    liveUrl: "https://lnkib.com/",
   },
   "byo-ui": {
     id: "byo-ui",
