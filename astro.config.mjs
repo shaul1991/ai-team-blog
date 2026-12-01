@@ -1,10 +1,14 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import remarkCjkFriendly from "remark-cjk-friendly";
 
 export default defineConfig({
   site: "https://ai-team.shaul.kr",
   output: "static",
   trailingSlash: "always",
+  markdown: {
+    remarkPlugins: [remarkCjkFriendly],
+  },
   integrations: [
     sitemap({
       i18n: {
